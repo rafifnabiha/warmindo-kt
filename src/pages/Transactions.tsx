@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Plus, Search, Pencil, Trash2, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { Transaction, TransactionType } from '../types'
+import type { Transaction, TransactionType } from '../types'
 import { rupiah, today, downloadCsv } from '../utils'
 import Modal from '../components/Modal'
 const incomeCats=['Penjualan makanan','Penjualan minuman','Lainnya']
@@ -12,7 +13,7 @@ export default function Transactions({transactions,userId,refresh}:{transactions
  const rows=useMemo(()=>transactions.filter(t=>(filter==='all'||t.type===filter)&&`${t.category} ${t.description}`.toLowerCase().includes(query.toLowerCase())),[transactions,filter,query])
  function openNew(){setEditing(null);setType('income');setCategory(incomeCats[0]);setDescription('');setAmount('');setDate(today());setModal(true)}
  function openEdit(t:Transaction){setEditing(t);setType(t.type);setCategory(t.category);setDescription(t.description);setAmount(String(t.amount));setDate(t.transaction_date);setModal(true)}
- async function save(e:React.FormEvent){e.preventDefault();setBusy(true);const payload={user_id:userId,type,category,description,amount:Number(amount),transaction_date:date};const result=editing?await supabase.from('transactions').update(payload).eq('id',editing.id):await supabase.from('transactions').insert(payload);setBusy(false);if(result.error){alert(result.error.message);return}setModal(false);await refresh()}
+ async function save(e: FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);const payload={user_id:userId,type,category,description,amount:Number(amount),transaction_date:date};const result=editing?await supabase.from('transactions').update(payload).eq('id',editing.id):await supabase.from('transactions').insert(payload);setBusy(false);if(result.error){alert(result.error.message);return}setModal(false);await refresh()}
  async function remove(id:string){if(!confirm('Hapus transaksi ini?'))return;const {error}=await supabase.from('transactions').delete().eq('id',id);if(error)alert(error.message);else await refresh()}
  return <><div className="welcome-row"><div><p className="eyebrow">CATATAN KEUANGAN</p><h1>Transaksi</h1><p className="muted">Kelola seluruh pemasukan dan pengeluaran usaha.</p></div><button className="primary-btn" onClick={openNew}><Plus size={17}/> Tambah transaksi</button></div>
  <section className="panel table-panel"><div className="toolbar"><div className="search-box"><Search size={17}/><input placeholder="Cari transaksi..." value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Semua transaksi</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select><button className="outline-btn" onClick={()=>downloadCsv('transaksi-warmindo.csv',[['Tanggal','Jenis','Kategori','Keterangan','Jumlah'],...rows.map(t=>[t.transaction_date,t.type,t.category,t.description,t.amount])])}>Export CSV</button></div>

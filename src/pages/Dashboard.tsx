@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Wallet, TrendingUp, Plus, ReceiptText } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { Transaction, Page } from '../types'
+import type { Transaction, Page } from '../types'
 import { rupiah, today } from '../utils'
 import StatCard from '../components/StatCard'
 export default function Dashboard({transactions,setPage}:{transactions:Transaction[];setPage:(p:Page)=>void}) {
