@@ -1,0 +1,20 @@
+import { useMemo } from 'react'
+import { ArrowDownLeft, ArrowUpRight, Wallet, TrendingUp, Plus, ReceiptText } from 'lucide-react'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { Transaction, Page } from '../types'
+import { rupiah, today } from '../utils'
+import StatCard from '../components/StatCard'
+export default function Dashboard({transactions,setPage}:{transactions:Transaction[];setPage:(p:Page)=>void}) {
+ const stats=useMemo(()=>{const inc=transactions.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);const exp=transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);const m=transactions.filter(t=>t.transaction_date.slice(0,7)===today().slice(0,7));return {inc,exp,balance:inc-exp,monthIncome:m.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),monthExpense:m.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}},[transactions])
+ const chart=useMemo(()=>Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const key=d.toISOString().slice(0,10);const day=transactions.filter(t=>t.transaction_date===key);return {day:d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'}),Pemasukan:day.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),Pengeluaran:day.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}),[transactions])
+ return <><div className="welcome-row"><div><p className="eyebrow">RINGKASAN USAHA</p><h1>Dashboard</h1><p className="muted">Pantau kondisi keuangan Warmindo hari ini.</p></div><button className="primary-btn" onClick={()=>setPage('transactions')}><Plus size={17}/> Catat transaksi</button></div>
+ <div className="stats-grid">
+ <StatCard label="Saldo kas tercatat" value={rupiah(stats.balance)} icon={<Wallet size={19}/>} tone="green" sub="Total pemasukan - pengeluaran"/>
+ <StatCard label="Total pemasukan" value={rupiah(stats.inc)} icon={<ArrowDownLeft size={19}/>} tone="blue" sub="Semua transaksi tercatat"/>
+ <StatCard label="Total pengeluaran" value={rupiah(stats.exp)} icon={<ArrowUpRight size={19}/>} tone="orange" sub="Semua transaksi tercatat"/>
+ <StatCard label="Laba bulan ini" value={rupiah(stats.monthIncome-stats.monthExpense)} icon={<TrendingUp size={19}/>} tone="purple" sub="Pemasukan - pengeluaran bulan ini"/>
+ </div>
+ <div className="dashboard-grid"><section className="panel chart-panel"><div className="panel-heading"><div><h2>Arus kas</h2><p className="muted">Ringkasan 7 hari terakhir</p></div><span className="soft-tag">Mingguan</span></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={chart} barGap={5}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#edf0ec"/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fontSize:11,fill:'#89938d'}}/><YAxis hide/><Tooltip formatter={(v)=>rupiah(Number(v))}/><Bar dataKey="Pemasukan" fill="#3d8a67" radius={[5,5,0,0]}/><Bar dataKey="Pengeluaran" fill="#e7a45e" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="chart-legend"><span><i className="legend-green"/> Pemasukan</span><span><i className="legend-orange"/> Pengeluaran</span></div></section>
+ <section className="panel recent-panel"><div className="panel-heading"><div><h2>Transaksi terbaru</h2><p className="muted">Aktivitas pencatatan terakhir</p></div><button className="text-btn" onClick={()=>setPage('transactions')}>Lihat semua</button></div>
+ {transactions.length===0?<div className="empty-state"><ReceiptText size={27}/><b>Belum ada transaksi</b><span>Mulai catat pemasukan atau pengeluaran.</span></div>:<div className="recent-list">{transactions.slice(0,5).map(t=><div className="recent-item" key={t.id}><div className={`transaction-symbol ${t.type}`} >{t.type==='income'?<ArrowDownLeft size={17}/>:<ArrowUpRight size={17}/>}</div><div className="recent-info"><b>{t.category}</b><span>{t.description||t.transaction_date}</span></div><strong className={t.type==='income'?'positive':'negative'}>{t.type==='income'?'+':'-'}{rupiah(Number(t.amount))}</strong></div>)}</div>}</section></div>
+ </>}
