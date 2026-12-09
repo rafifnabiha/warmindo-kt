@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -21,7 +20,6 @@ export default function AuthScreen() {
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState<'error' | 'success'>('error')
 
-  // Mengubah username menjadi identitas email internal Supabase.
   function usernameToEmail(value: string) {
     return `${value.trim().toLowerCase()}@${USERNAME_DOMAIN}`
   }
@@ -36,7 +34,6 @@ export default function AuthScreen() {
 
     const cleanUsername = username.trim().toLowerCase()
 
-    // Validasi username.
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
       setMessageType('error')
       setMessage(
@@ -140,7 +137,6 @@ export default function AuthScreen() {
 
           <div className="input-icon">
             <UserRound size={17} />
-
             <input
               type="text"
               required
@@ -157,7 +153,6 @@ export default function AuthScreen() {
 
           <div className="input-icon">
             <LockKeyhole size={17} />
-
             <input
               type={show ? 'text' : 'password'}
               minLength={6}
